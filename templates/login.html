@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sign in · RAIDEN TRACE{% endblock %}
+{% block content %}
+<header><div class="mark">RT<span>⚡</span></div><div><h1>Sign in</h1><p>Your cases are private to your account.</p></div></header>
+<section class="panel narrow"><form method="post" action="/login">
+<input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<label>Password<input name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
+<button>Sign in</button></form>
+<p class="muted">No account yet? <a href="/register">Create one</a>.</p></section>
+{% endblock %}

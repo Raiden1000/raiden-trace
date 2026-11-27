@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Case #{{ case.id }} · RAIDEN TRACE{% endblock %}
+{% block content %}
+<a class="back" href="/">← All cases</a>
+<header><div class="mark">RT<span>⚡</span></div><div><h1>{{ case.title }}</h1><p>Case #{{ case.id }} · <span class="badge s-{{ case.status }}">{{ case.status }}</span> · Created {{ case.created_at | stamp }}</p></div></header>
+<section class="notice">Keep claims attributed to their source. A URL entered here is stored as a reference; RAIDEN TRACE does not visit or scrape it.</section>
+<p>{{ case.description }}</p>
+<div class="actions">
+<a class="button secondary" href="/cases/{{ case.id }}/report">Export JSON report</a>
+<a class="button secondary" href="/cases/{{ case.id }}/report/print">Printable report</a>
+<form method="post" action="/cases/{{ case.id }}/verify"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="secondary">Verify evidence integrity</button></form>
+</div>
+<details class="panel"><summary>Edit case</summary>
+<form method="post" action="/cases/{{ case.id }}/edit"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Case title<input name="title" maxlength="120" required value="{{ case.title }}"></label>
+<label>Case notes<textarea name="description" maxlength="2000">{{ case.description }}</textarea></label>
+<label>Status<select name="status">{% for s in case_statuses %}<option value="{{ s }}" {% if s == case.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<button>Save changes</button></form></details>
+<div class="columns">
+<section class="panel"><h2>Add observation</h2><form method="post" action="/cases/{{ case.id }}/observations"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Public source URL (optional)<input name="source_url" type="url" placeholder="https://..."></label>
+<label>Observation<textarea name="note" required maxlength="5000" placeholder="What does the source show? Include date/context and distinguish direct quotes from your interpretation."></textarea></label>
+<label>Status<select name="status">{% for s in obs_statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></label>
+<label>Tags (comma separated)<input name="tags" maxlength="200" placeholder="payment, screenshot, timeline"></label>
+<button>Save observation</button></form></section>
+<section class="panel"><h2>Archive evidence</h2><form method="post" enctype="multipart/form-data" action="/cases/{{ case.id }}/evidence"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Select file<input type="file" name="file" required accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.csv,.eml"></label>
+<label>How was this obtained?<textarea name="provenance" maxlength="1000" placeholder="e.g. Sent voluntarily by the affected person on 27 Nov; screenshot of a public post."></textarea></label>
+<label>Tags (comma separated)<input name="tags" maxlength="200" placeholder="receipt, chat-log"></label>
+<small>Maximum 10 MB. Allowed: PNG, JPG, WEBP, PDF, TXT, CSV, EML. Identical files in one case are rejected.</small><button>Upload and hash</button></form></section></div>
+<section><h2>Observations</h2>{% for o in observations %}<article class="item"><div class="itemhead"><small>{{ o.observed_at | stamp }}</small><span class="badge o-{{ o.status }}">{{ o.status }}</span></div>
+{% if o.source_url %}<p><a href="{{ o.source_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ o.source_url }}</a></p>{% endif %}<p>{{ o.note }}</p>
+{% if o.tags %}<p class="tags">{% for t in o.tags.split(",") %}<span class="tag">{{ t }}</span>{% endfor %}</p>{% endif %}
+<form class="inline" method="post" action="/cases/{{ case.id }}/observations/{{ o.id }}/status"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<select name="status" aria-label="Observation status">{% for s in obs_statuses %}<option value="{{ s }}" {% if s == o.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button class="secondary small">Update</button></form></article>
+{% else %}<p class="muted">No observations recorded.</p>{% endfor %}</section>
+<section><h2>Evidence archive</h2>{% for e in evidence %}<article class="item"><div class="itemhead"><b><a href="/evidence/{{ e.id }}">{{ e.original_name }}</a></b><span class="badge i-{{ e.integrity }}">{{ e.integrity }}</span></div>
+<small>{{ e.uploaded_at | stamp }} · {{ e.size | filesize }}{% if e.checked_at %} · last checked {{ e.checked_at | stamp }}{% endif %}</small>
+{% if e.provenance %}<p>{{ e.provenance }}</p>{% endif %}
+{% if e.tags %}<p class="tags">{% for t in e.tags.split(",") %}<span class="tag">{{ t }}</span>{% endfor %}</p>{% endif %}
+<p class="hash">SHA-256: {{ e.sha256 }}</p><button type="button" class="secondary small" data-copy="{{ e.sha256 }}">Copy hash</button></article>
+{% else %}<p class="muted">No files uploaded.</p>{% endfor %}</section>
+<section><h2>Case timeline</h2><p class="muted">Tamper-evident log of actions on this case.</p>
+{% for t in timeline %}<div class="logrow"><small>{{ t.created_at | stamp }}</small><b>{{ t.action }}</b><span class="muted">{{ t.detail | truncate(140) }}</span></div>{% endfor %}</section>
+{% endblock %}

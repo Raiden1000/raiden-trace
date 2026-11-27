@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Audit log · RAIDEN TRACE{% endblock %}
+{% block content %}
+<a class="back" href="/">← All cases</a>
+<header><div class="mark">RT<span>⚡</span></div><div><h1>Audit log</h1><p>Each entry's hash is checked against its own recorded content.</p></div></header>
+{% if chain.ok %}<div class="flash">{{ chain.checked }} entries checked for your cases — none show signs of tampering.</div>
+{% else %}<div class="notice"><b>Tampering detected</b> in entries: {{ chain.bad_ids | join(", ") }}. Their recorded hash no longer matches their content.</div>{% endif %}
+<p class="muted">This checks each entry's own integrity. A full continuity check across the whole log is available from the JSON report export.</p>
+<section>{% for e in entries %}<div class="logrow"><small>#{{ e.id }} · {{ e.created_at | stamp }}</small>
+<b>{{ e.action }}</b>{% if e.case_id %}<a href="/cases/{{ e.case_id }}">case #{{ e.case_id }}</a>{% endif %}
+<span class="muted">{{ e.detail | truncate(160) }}</span><span class="hash">{{ e.entry_hash[:12] }}</span></div>
+{% else %}<p class="muted">Nothing logged yet.</p>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}RAIDEN TRACE{% endblock %}</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><main class="wrap">
+<nav class="topnav">
+<a href="/">Cases</a>
+{% if user %}<a href="/audit">Audit log</a>
+<span class="navspacer"></span><span class="muted">{{ user.display_name }}</span>
+<form method="post" action="/logout" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="linklike">Sign out</button></form>
+{% else %}<span class="navspacer"></span><a href="/login">Sign in</a><a href="/register">Create account</a>{% endif %}
+</nav>
+{% if notice %}<div class="flash">{{ notice }}</div>{% endif %}
+{% block content %}{% endblock %}
+<footer>{% block footer %}RAIDEN TRACE · Local-first · v{{ version }}{% endblock %}</footer></main>
+<script src="/static/app.js" defer></script></body></html>

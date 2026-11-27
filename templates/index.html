@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<header><div class="mark">RT<span>⚡</span></div><div><h1>RAIDEN TRACE</h1><p>Evidence-led public-interest investigation workspace</p></div></header>
+<section class="notice"><b>Use responsibly.</b> Record public sources and voluntarily supplied evidence only. Do not access private accounts, collect credentials, publish private personal data, or treat allegations as proven facts.</section>
+<section class="stats">
+<div><b>{{ stats.cases }}</b><span>cases</span></div><div><b>{{ stats.open }}</b><span>open</span></div>
+<div><b>{{ stats.observations }}</b><span>observations</span></div><div><b>{{ stats.evidence }}</b><span>evidence files</span></div>
+</section>
+<section class="panel"><h2>Open a case</h2><form method="post" action="/cases">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Case title<input name="title" maxlength="120" required placeholder="e.g. Suspected online payment scam"></label>
+<label>Case notes<textarea name="description" maxlength="2000" placeholder="What is being reported? Keep allegations clearly attributed."></textarea></label>
+<button>Create case</button></form></section>
+<section><h2>Cases</h2>
+<form class="searchbar" method="get" action="/">
+<input name="q" value="{{ q }}" maxlength="100" placeholder="Search titles, notes, tags, file names, hashes…" aria-label="Search cases">
+<select name="status" aria-label="Filter by status"><option value="">All statuses</option>{% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<button>Search</button></form>
+{% if cases %}<div class="cards">{% for c in cases %}
+<a class="case" href="/cases/{{ c.id }}"><div class="casehead"><b>#{{ c.id }} · {{ c.title }}</b><span>{{ c.created_at[:10] }}</span></div>
+<p>{{ c.description or "No description added." }}</p>
+<small><span class="badge s-{{ c.status }}">{{ c.status }}</span> {{ c.observations }} observations · {{ c.evidence_count }} evidence files</small></a>
+{% endfor %}</div>{% else %}<p class="muted">{% if q or status %}No cases match that search.{% else %}No cases yet. Create your first case above.{% endif %}</p>{% endif %}</section>
+{% endblock %}

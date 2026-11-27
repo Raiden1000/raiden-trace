@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Report · Case #{{ r.case.id }}{% endblock %}
+{% block content %}
+<div class="noprint"><a class="back" href="/cases/{{ r.case.id }}">← Back to case</a> <button type="button" data-print>Print / save as PDF</button></div>
+<article class="report">
+<h1>{{ r.case.title }}</h1>
+<p>Case #{{ r.case.id }} · Status: {{ r.case.status }} · Exported {{ r.exported_at | stamp }} · RAIDEN TRACE v{{ r.version }}</p>
+<p class="notice">{{ r.notice }}</p>
+{% if r.case.description %}<h2>Summary</h2><p>{{ r.case.description }}</p>{% endif %}
+<h2>Observations ({{ r.observations | length }})</h2>
+{% for o in r.observations %}<div class="item"><b>#{{ o.id }} · {{ o.status }}</b> · {{ o.observed_at | stamp }}
+{% if o.source_url %}<br>Source: {{ o.source_url }}{% endif %}<p>{{ o.note }}</p>{% if o.tags %}<small>Tags: {{ o.tags }}</small>{% endif %}</div>
+{% else %}<p>None recorded.</p>{% endfor %}
+<h2>Evidence ({{ r.evidence | length }})</h2>
+{% for e in r.evidence %}<div class="item"><b>{{ e.original_name }}</b> · {{ e.size | filesize }} · integrity: {{ e.integrity }}
+<br>Archived {{ e.uploaded_at | stamp }}{% if e.provenance %}<br>Obtained: {{ e.provenance }}{% endif %}
+<p class="hash">SHA-256: {{ e.sha256 }}</p></div>
+{% else %}<p>None archived.</p>{% endfor %}
+<h2>Custody log</h2>
+{% for a in r.audit_log %}<div class="logrow"><small>{{ a.created_at | stamp }}</small><b>{{ a.action }}</b><span class="muted">{{ a.detail | tojson | truncate(140) }}</span></div>{% endfor %}
+<h2>Verification</h2>
+<p>Audit chain: {{ "intact" if r.audit_chain.ok else "BROKEN" }} ({{ r.audit_chain.entries_checked }} entries). Chain head:</p>
+<p class="hash">{{ r.audit_chain.head }}</p>
+<p>Report digest (SHA-256 of this report’s data as exported at the time above):</p><p class="hash">{{ r.report_sha256 }}</p>
+</article>
+{% endblock %}

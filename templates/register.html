@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Create account · RAIDEN TRACE{% endblock %}
+{% block content %}
+<header><div class="mark">RT<span>⚡</span></div><div><h1>Create your account</h1><p>Your cases and evidence are private to you.</p></div></header>
+<section class="notice"><b>Use responsibly.</b> Record public sources and voluntarily supplied evidence only. Do not access private accounts, collect credentials, publish private personal data, or treat allegations as proven facts.</section>
+<section class="panel narrow"><form method="post" action="/register">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Display name (optional)<input name="display_name" maxlength="80" autocomplete="nickname"></label>
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<label>Password (10+ characters)<input name="password" type="password" required minlength="10" maxlength="256" autocomplete="new-password"></label>
+<label>Confirm password<input name="confirm" type="password" required minlength="10" maxlength="256" autocomplete="new-password"></label>
+<button>Create account</button></form>
+<p class="muted">Already have one? <a href="/login">Sign in</a>.</p></section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} · RAIDEN TRACE{% endblock %}
+{% block content %}
+<header><div class="mark">RT<span>⚡</span></div><div><h1>Error {{ code }}</h1><p>{{ message }}</p></div></header>
+<p><button type="button" class="secondary" data-back>Go back</button> <a class="button secondary" href="/">All cases</a></p>
+{% endblock %}
